@@ -1,11 +1,35 @@
-<script setup></script>
+<!-- src/App.vue -->
+<script setup>
+import { RouterLink, RouterView } from 'vue-router'
+//import logo from './assets/Logos/MLogoMiauMass.svg'
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-</template>
 
-<style scoped></style>
+  <div>
+    <header>
+      <div>
+        <div>
+          <!--<img :src="logo" alt="Logo"/>-->
+        </div>
+      
+        <nav>
+          <RouterLink to="/">Startseite</RouterLink>
+          <RouterLink to="/uebermich">über mich</RouterLink>
+          <RouterLink to="/reisetagebuch">Reisetagebuch</RouterLink>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <RouterView />
+    </main>
+
+    <footer>
+      <!--<img :src="logo" alt="Logo"/>-->
+      <p>eine Webseite von Lisa Bucher | Kontakt: lisahuhn19@gmail.com</p>
+      <p>&copy; 2026 Alle Rechte vorbehalten</p>
+      <p><router-link to="/impressum">Impressum</router-link> | <router-link to="/datenschutz">Datenschutz</router-link> </p>
+    </footer>
+  </div>
+</template>
