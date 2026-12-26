@@ -35,7 +35,7 @@ const tripEntries = computed(() =>
       <h2>Reise im Überblick:</h2>
       <ul>
         <li v-for="entry in tripEntries" :key="entry.id">
-            <RouterLink :to="{name: 'eintrag', params: {reise: trip.slub, eintrag: entry.id}}">{{ entry.id }}, {{ date }}</RouterLink>
+            <RouterLink :to="{name: 'eintrag', params: {reise: trip.slug, eintrag: entry.id}}">{{formatDate(entry.date)}} - {{ entry.title }}</RouterLink>
         </li>
       </ul>
     </section>

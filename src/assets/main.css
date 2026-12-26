@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@utility paper {
+    background-color: white;
+    background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
+    background-size: 18px 18px;
+}

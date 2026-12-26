@@ -7,6 +7,11 @@ import { formatDate } from '@/utils/formatDate'
 const route = useRoute()
 const trip = computed(() => trips.find(t => t.slug === route.params.reise))
 const entry = computed(() => entries.find(e => e.id === route.params.eintrag))
+
+function shortUrl(url) {
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+}
+
 </script>
 
 <template>
@@ -42,10 +47,15 @@ const entry = computed(() => entries.find(e => e.id === route.params.eintrag))
       <!-- Platzhalter Bildergalerie (kommt in Phase 4) -->
       <div></div>
 
-      <div v-if="entry.recommendations.length">
-        <p>Empfehlungen:</p>
-        <ul>
-            <li v-for="h in entry.recommendations" :key="h">{{ h }}</li> <a :href="linkWithCredential.url" target="_blank">{{ linkWithCredential.label }}</a>
+      <div v-if="entry.recommendations.length" class="border-2 border-red-700 bg-white p-4">
+        <p class="font-semibold">Empfehlungen:</p>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="rec in entry.recommendations" :key="rec.text">
+            {{ rec.text }}<template v-if="rec.url">:
+              <a :href="rec.url" target="_blank" rel="noopener"
+                class="text-red-700 underline hover:text-red-900">{{ shortUrl(rec.url) }}</a>
+            </template>
+          </li>
         </ul>
       </div>
 

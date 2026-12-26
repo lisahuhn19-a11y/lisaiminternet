@@ -9,27 +9,29 @@ const latestTrip = computed(() => trips.find(t => t.id === latest.value?.tripId)
 </script>
 
 <template>
-  <div>
+  <div class="grid h-full grid-cols-2">
     <!-- linke Seite -->
-    <section>
-      <h1>Reisetagebuch</h1>
+    <section class="paper overflow-y-auto rounded-l-xl border-r border-stone-200 p-10">
+      <h1 class="text-4xl font-bold tracking-wide">Reisetagebuch</h1>
 
       <RouterLink v-if="latest"
-        :to="{ name: 'eintrag', params: { reise: latestTrip.slug, eintrag: latest.id } }">
-        <p>Neuster Eintrag</p>
-        <p>{{ latest.title }}</p>
-        <p>{{ latestTrip.country }} · {{ formatDate(latest.date) }}</p>
+        :to="{ name: 'eintrag', params: { reise: latestTrip.slug, eintrag: latest.id } }"
+        class="mt-8 block rounded-lg border-2 border-red-700 bg-white p-4 hover:bg-red-50">
+        <p class="text-xs uppercase tracking-widest text-red-700">Neuster Eintrag</p>
+        <p class="text-xl">{{ latest.title }}</p>
+        <p class="text-sm text-stone-500">{{ latestTrip.country }} · {{ formatDate(latest.date) }}</p>
       </RouterLink>
     </section>
 
     <!-- rechte Seite -->
-    <section>
-      <h2>Inhaltsverzeichnis</h2>
-      <ul>
+    <section class="paper overflow-y-auto rounded-r-xl p-10">
+      <h2 class="text-2xl font-semibold">Inhaltsverzeichnis</h2>
+      <ul class="mt-6 space-y-3">
         <li v-for="trip in sortedTrips" :key="trip.id">
-          <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }">
+          <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }"
+            class="flex justify-between border-b border-dotted border-stone-400 pb-1 hover:text-red-700">
             <span>{{ trip.title }}</span>
-            <span>{{ formatDate(trip.startDate) }}</span>
+            <span class="text-stone-500">{{ formatDate(trip.startDate) }}</span>
           </RouterLink>
         </li>
       </ul>

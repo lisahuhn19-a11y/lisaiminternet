@@ -12,8 +12,11 @@ export const entries = [
   { id: 'e2', tripId: 't1', place: 'Santiago', date: '2027-08-15',
     title: 'Atacamawüste & Himbeerglace', text: 'Heute habe ich ...',
     highlights: ['Himbeerglace', 'Schlafende Flamingos'],
-    recommendations: ['Glacestand am Plaza de Armas'],
-    gallery: [], links: [{ label: 'Glacestand', url: 'https://example.com' }] },
+    recommendations: [
+      { text: 'Himbeerglace', url: 'https://www.blablabla.ch' },
+      { text: 'Lamazoo', url: 'https://www.blablabla.ch' },
+      { text: 'Sonnencreme nicht vergessen' },   // ohne Link
+    ], gallery: [],},
   { id: 'e3', tripId: 't2', place: 'Amsterdam', date: '2027-04-04',
     title: 'Velos überall', text: 'Heute habe ich ...',
     highlights: ['Grachtenfahrt'], recommendations: [], gallery: [], links: [] },
