@@ -7,6 +7,13 @@ import { formatDate } from '@/utils/formatDate'
 const route = useRoute()
 const trip = computed(() => trips.find(t => t.slug === route.params.reise))
 const entry = computed(() => entries.find(e => e.id === route.params.eintrag))
+const accentStyle = computed(() => {
+  const color = entry.value?.color || '#b91c9c'
+  return {
+    '--accent': color,
+    '--accent-soft': `color-mix(in srgb, ${color} 15%, white)`,
+  }
+})
 
 function shortUrl(url) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
@@ -15,45 +22,45 @@ function shortUrl(url) {
 </script>
 
 <template>
-  <div v-if="trip && entry">
+  <div v-if="trip && entry" class="grid h-full grid-cols-2" :style="accentStyle">
     <!-- LINKS -->
-    <section>
+    <section class="paper overflow-y-auto rounded-l-xl border-r border-stone-200 p-10">
       <!-- Kopfzeile: "CHILE, SANTIAGO ........ 15.08.2027" -->
-      <div>
+      <div class="flex items-end font-koulen uppercase">
         <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }">
           {{ trip.country }}, {{ entry.place }}
         </RouterLink>
-        <span></span>
+        <span class="mx-2 mb-1 flex-1 border-b-2 border-dotted border-stone-400"></span>
         <span>{{ formatDate(entry.date) }}</span>
       </div>
 
       <!-- Headerbild (Platzhalter) -->
-      <div></div>
+      <div class="mt-4 h-32 w-full bg-stone-200"></div>
 
-      <h1>{{ entry.title }}</h1>
-      <p>{{ entry.text }}</p>
+      <h1 class="mt-4 font-koulen text-3xl text-(--accent)">{{ entry.title }}</h1>
+      <p class="mt-3 whitespace-pre-line">{{ entry.text }}</p>
     </section>
 
     <!-- RECHTS -->
-    <section>
+    <section class="paper space-y-6 overflow-y-auto rounded-r-xl p-10">
       <!-- Box wächst mit, weil keine Höhe angegeben ist -->
-      <div v-if="entry.highlights.length">
-        <p>Persönliche Highlights:</p>
-        <ul>
+      <div v-if="entry.highlights.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
+        <p class="font-semibold">Persönliche Highlights:</p>
+        <ul class="mt-1 list-disc pl-5">
           <li v-for="h in entry.highlights" :key="h">{{ h }}</li>
         </ul>
       </div>
 
       <!-- Platzhalter Bildergalerie (kommt in Phase 4) -->
-      <div></div>
+      <div class="aspect-video w-full bg-stone-200"></div>
 
-      <div v-if="entry.recommendations.length" class="border-2 border-red-700 bg-white p-4">
+      <div v-if="entry.recommendations.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
         <p class="font-semibold">Empfehlungen:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="rec in entry.recommendations" :key="rec.text">
             {{ rec.text }}<template v-if="rec.url">:
               <a :href="rec.url" target="_blank" rel="noopener"
-                class="text-red-700 underline hover:text-red-900">{{ shortUrl(rec.url) }}</a>
+                class="text-(--accent) underline hover:opacity-70">{{ shortUrl(rec.url) }}</a>
             </template>
           </li>
         </ul>
@@ -62,5 +69,5 @@ function shortUrl(url) {
     </section>
   </div>
 
-  <div v-else>Eintrag nicht gefunden</div>
+  <div v-else class="paper grid h-full place-items-center rounded-xl">Eintrag nicht gefunden</div>
 </template>

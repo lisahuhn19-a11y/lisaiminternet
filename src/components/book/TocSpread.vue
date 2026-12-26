@@ -18,14 +18,14 @@ const latestTrip = computed(() => trips.find(t => t.id === latest.value?.tripId)
         :to="{ name: 'eintrag', params: { reise: latestTrip.slug, eintrag: latest.id } }"
         class="mt-8 block rounded-lg border-2 border-red-700 bg-white p-4 hover:bg-red-50">
         <p class="text-xs uppercase tracking-widest text-red-700">Neuster Eintrag</p>
-        <p class="text-xl">{{ latest.title }}</p>
+        <p class="font-koulen text-xl">{{ latest.title }}</p>
         <p class="text-sm text-stone-500">{{ latestTrip.country }} · {{ formatDate(latest.date) }}</p>
       </RouterLink>
     </section>
 
     <!-- rechte Seite -->
     <section class="paper overflow-y-auto rounded-r-xl p-10">
-      <h2 class="text-2xl font-semibold">Inhaltsverzeichnis</h2>
+      <h2 class="font-koulen text-2xl">Inhaltsverzeichnis</h2>
       <ul class="mt-6 space-y-3">
         <li v-for="trip in sortedTrips" :key="trip.id">
           <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }"

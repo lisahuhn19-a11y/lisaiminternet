@@ -18,8 +18,12 @@ const { prevPage, nextPage } = useBookPages(route)
           class="grid size-12 shrink-0 place-items-center rounded-full border-2 border-green-600 text-2xl text-green-700 hover:bg-green-50 disabled:invisible">‹</button>
 
         <!-- das Buch -->
-        <div class="aspect-[3/2] w-full rounded-2xl bg-stone-300 p-2 shadow-2xl">
-          <RouterView />
+        <div class="flex min-w-0 flex-1 justify-center">
+          <div class="book rounded-2xl bg-stone-300 shadow-2xl">
+            <div class="h-full p-2 text-base">
+              <RouterView />
+            </div>
+          </div>
         </div>
 
         <button :disabled="!nextPage" @click="router.push(nextPage)"

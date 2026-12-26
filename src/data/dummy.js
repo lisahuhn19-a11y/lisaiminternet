@@ -9,7 +9,7 @@ export const entries = [
   { id: 'e1', tripId: 't1', place: 'Santiago', date: '2027-08-12',
     title: 'Anreise & Kofferchaos', text: 'Heute habe ich ...',
     highlights: [], recommendations: [], gallery: [], links: [] },
-  { id: 'e2', tripId: 't1', place: 'Santiago', date: '2027-08-15',
+  { id: 'e2', tripId: 't1', place: 'Santiago', date: '2027-08-15', color: '#2f7d4f',
     title: 'Atacamawüste & Himbeerglace', text: 'Heute habe ich ...',
     highlights: ['Himbeerglace', 'Schlafende Flamingos'],
     recommendations: [
