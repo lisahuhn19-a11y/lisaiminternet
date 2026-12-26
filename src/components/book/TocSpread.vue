@@ -16,8 +16,9 @@ const latestTrip = computed(() => trips.find(t => t.id === latest.value?.tripId)
 
       <RouterLink v-if="latest"
         :to="{ name: 'eintrag', params: { reise: latestTrip.slug, eintrag: latest.id } }"
-        class="mt-8 block rounded-lg border-2 border-red-700 bg-white p-4 hover:bg-red-50">
-        <p class="text-xs uppercase tracking-widest text-red-700">Neuster Eintrag</p>
+        :style="{ borderColor: latest.color ?? '#b91c1c' }"
+        class="mt-8 block rounded-lg border-2 bg-white p-4 hover:bg-red-50">
+        <p class="text-xs uppercase tracking-widest" :style="{ color: latest.color ?? '#b91c1c' }">Neuster Eintrag</p>
         <p class="font-koulen text-xl">{{ latest.title }}</p>
         <p class="text-sm text-stone-500">{{ latestTrip.country }} · {{ formatDate(latest.date) }}</p>
       </RouterLink>

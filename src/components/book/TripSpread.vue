@@ -26,7 +26,7 @@ const titleSize = computed(() => {
 
     <!-- LINKS: Land, Zeitraum, Kollage -->
     <section class="paper overflow-y-auto rounded-l-xl border-r border-stone-200 p-10">
-      <h1 :class="titleSize" class="font-koulen uppercase tracking-[0.3em]">{{ trip.country }}</h1>
+      <h1 :class="titleSize" class="font-koulen uppercase tracking-[0.3em] break-words">{{ trip.country }}</h1>
       <p class="mt-2">{{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}</p>
 
       <!-- Collage -->

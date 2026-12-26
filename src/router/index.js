@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import StartseiteView from '@/views/StartseiteView.vue'
 import UeberMichView from '@/views/UeberMichView.vue'
-import ReisetagebuchView from '@/views/ReisetagebuchView.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({

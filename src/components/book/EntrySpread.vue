@@ -45,7 +45,7 @@ function shortUrl(url) {
     <section class="paper space-y-6 overflow-y-auto rounded-r-xl p-10">
       <!-- Box wächst mit, weil keine Höhe angegeben ist -->
       <div v-if="entry.highlights.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
-        <p class="font-semibold">Persönliche Highlights:</p>
+        <p class="font-koulen">Persönliche Highlights:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="h in entry.highlights" :key="h">{{ h }}</li>
         </ul>
@@ -55,7 +55,7 @@ function shortUrl(url) {
       <div class="aspect-video w-full bg-stone-200"></div>
 
       <div v-if="entry.recommendations.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
-        <p class="font-semibold">Empfehlungen:</p>
+        <p class="font-koulen">Empfehlungen:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="rec in entry.recommendations" :key="rec.text">
             {{ rec.text }}<template v-if="rec.url">:
