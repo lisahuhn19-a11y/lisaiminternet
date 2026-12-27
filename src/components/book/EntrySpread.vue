@@ -24,7 +24,7 @@ function shortUrl(url) {
 <template>
   <div v-if="trip && entry" class="grid h-full grid-cols-2" :style="accentStyle">
     <!-- LINKS -->
-    <section class="paper overflow-y-auto rounded-l-xl border-r border-stone-200 p-10">
+    <section class="paper overflow-y-auto rounded-l-(--page-radius) border-r border-stone-200 p-10">
       <!-- Kopfzeile: "CHILE, SANTIAGO ........ 15.08.2027" -->
       <div class="flex items-end font-koulen uppercase">
         <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }">
@@ -42,7 +42,7 @@ function shortUrl(url) {
     </section>
 
     <!-- RECHTS -->
-    <section class="paper space-y-6 overflow-y-auto rounded-r-xl p-10">
+    <section class="paper space-y-6 overflow-y-auto rounded-r-(--page-radius) p-10">
       <!-- Box wächst mit, weil keine Höhe angegeben ist -->
       <div v-if="entry.highlights.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
         <p class="font-koulen">Persönliche Highlights:</p>
@@ -69,5 +69,5 @@ function shortUrl(url) {
     </section>
   </div>
 
-  <div v-else class="paper grid h-full place-items-center rounded-xl">Eintrag nicht gefunden</div>
+  <div v-else class="paper grid h-full place-items-center rounded-(--page-radius)">Eintrag nicht gefunden</div>
 </template>
