@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { collection, getDocs } from 'firebase/firestore'
+import { collection, getDocs, doc, setDoc, addDoc, deleteDoc } from 'firebase/firestore'
 import { db } from '@/firebase'
 
 // Hier liegen alle Reisen und Einträge aus Firestore.
@@ -29,5 +29,23 @@ export const useDiaryStore = defineStore('diary', () => {
     }
   }
 
-  return { trips, entries, loaded, error, load }
-})
+  // Eintrag speichern: mit id = bestehenden überschreiben, ohne id = neu anlegen.
+  // Gibt die id zurück.
+  async function saveEntry(entry) {
+    const { id, ...data } = entry
+    if (id) {
+      await setDoc(doc(db, 'entries', id), data)
+      entries.value = entries.value.map(e => (e.id === id ? { id, ...data } : e))
+      return id
+    }
+    const newDoc = await addDoc(collection(db, 'entries'), data)
+    entries.value.push({ id: newDoc.id, ...data })
+    return newDoc.id
+  }
+
+  async function deleteEntry(id) {
+    await deleteDoc(doc(db, 'entries', id))
+    entries.value = entries.value.filter(e => e.id !== id)
+  }
+
+  return { trips, entries, loaded, error, load, saveEntry, deleteEntry }})

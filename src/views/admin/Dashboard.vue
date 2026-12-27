@@ -38,13 +38,22 @@ const tripsWithEntries = computed(() =>
       </div>
 
       <ul class="mt-3 divide-y divide-stone-100">
-        <li v-for="entry in trip.entries" :key="entry.id" class="flex items-center gap-3 py-2">
-          <span class="size-3 shrink-0 rounded-full" :style="{ background: entry.color || '#b91c1c' }"></span>
-          <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date) }}</span>
-          <span class="truncate">{{ entry.title }}</span>
+        <li v-for="entry in trip.entries" :key="entry.id">
+          <RouterLink :to="`/admin/eintrag/${entry.id}`"
+            class="flex items-center gap-3 rounded px-2 py-2 hover:bg-stone-50">
+            <span class="size-3 shrink-0 rounded-full" :style="{ background: entry.color || '#b91c1c' }"></span>
+            <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date) }}</span>
+            <span class="truncate">{{ entry.title }}</span>
+            <span class="ml-auto shrink-0 text-sm text-stone-400">bearbeiten →</span>
+          </RouterLink>
         </li>
         <li v-if="!trip.entries.length" class="py-2 text-sm text-stone-400">Noch keine Einträge</li>
       </ul>
+      
+      <RouterLink :to="{ path: '/admin/eintrag/neu', query: { reise: trip.id } }"
+        class="mt-3 inline-block rounded border border-[#765030] px-3 py-1 text-sm text-[#765030] hover:bg-[#765030] hover:text-white">
+        + Neuer Eintrag
+      </RouterLink>
     </div>
   </div>
 </template>
