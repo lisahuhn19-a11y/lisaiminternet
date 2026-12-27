@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDiaryStore } from '@/stores/diary'
 import EntryPages from '@/components/book/EntryPages.vue'
+import { uploadImage, deleteImage } from '@/utils/upload'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,6 +26,8 @@ function emptyEntry() {
     text: '',
     highlights: [],
     recommendations: [],
+    headerImage: null,
+    gallery: [],
   }
 }
 
@@ -39,6 +42,11 @@ watch(
       const entry = diary.entries.find(e => e.id === route.params.id)
       // JSON-Trick = echte Kopie (inkl. Listen), damit das Original unverändert bleibt
       form.value = entry ? JSON.parse(JSON.stringify(entry)) : null
+      // ältere Einträge haben noch keine Bilder-Felder
+      if (form.value) {
+        form.value.headerImage ??= null
+        form.value.gallery ??= []
+      }
     }
   },
   { immediate: true }
@@ -53,9 +61,68 @@ function removeHighlight(i) { form.value.highlights.splice(i, 1) }
 function addRecommendation() { form.value.recommendations.push({ text: '', url: '' }) }
 function removeRecommendation(i) { form.value.recommendations.splice(i, 1) }
 
-// --- Speichern / Löschen ---
 const saving = ref(false)
 const message = ref('')
+
+// --- Bilder ---
+// Bilder werden sofort hochgeladen (damit die Vorschau sie zeigt).
+// Entfernte Bilder werden erst beim Speichern wirklich gelöscht.
+const uploading = ref(false)
+const removedPaths = []
+
+async function onHeaderSelected(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  uploading.value = true
+  message.value = ''
+  try {
+    if (form.value.headerImage) removedPaths.push(form.value.headerImage.path)
+    form.value.headerImage = await uploadImage(file, 'entries')
+  } catch (e) {
+    message.value = 'Bild-Upload hat nicht geklappt: ' + e.message
+  } finally {
+    uploading.value = false
+    event.target.value = '' // damit man dasselbe Bild nochmals wählen kann
+  }
+}
+
+function removeHeader() {
+  removedPaths.push(form.value.headerImage.path)
+  form.value.headerImage = null
+}
+
+async function onGallerySelected(event) {
+  const files = [...event.target.files]
+  if (!files.length) return
+  uploading.value = true
+  message.value = ''
+  try {
+    for (const file of files) {
+      const image = await uploadImage(file, 'entries')
+      form.value.gallery.push({ ...image, caption: '' })
+    }
+  } catch (e) {
+    message.value = 'Bild-Upload hat nicht geklappt: ' + e.message
+  } finally {
+    uploading.value = false
+    event.target.value = ''
+  }
+}
+
+function removeGalleryImage(i) {
+  removedPaths.push(form.value.gallery[i].path)
+  form.value.gallery.splice(i, 1)
+}
+
+// Bild in der Galerie nach vorne (-1) oder hinten (+1) schieben
+function moveGalleryImage(i, direction) {
+  const g = form.value.gallery
+  const j = i + direction
+  if (j < 0 || j >= g.length) return
+  ;[g[i], g[j]] = [g[j], g[i]]
+}
+
+// --- Speichern / Löschen ---
 
 async function save() {
   saving.value = true
@@ -70,6 +137,8 @@ async function save() {
         .map(r => (r.url?.trim() ? { text: r.text.trim(), url: r.url.trim() } : { text: r.text.trim() })),
     }
     await diary.saveEntry(entry)
+    // erst jetzt die entfernten Bilder wirklich löschen
+    await Promise.all(removedPaths.map(deleteImage))
     router.push('/admin')
   } catch (e) {
     message.value = 'Speichern hat nicht geklappt: ' + e.message
@@ -81,6 +150,9 @@ async function save() {
 async function remove() {
   if (!confirm(`Eintrag «${form.value.title}» wirklich löschen? Das kann man nicht rückgängig machen.`)) return
   await diary.deleteEntry(form.value.id)
+  // alle Bilder dieses Eintrags mitlöschen
+  const paths = [form.value.headerImage?.path, ...form.value.gallery.map(img => img.path), ...removedPaths]
+  await Promise.all(paths.map(deleteImage))
   router.push('/admin')
 }
 </script>
@@ -124,10 +196,41 @@ async function remove() {
           <span class="text-sm text-stone-600">Seitenfarbe <span class="text-stone-400">{{ form.color }}</span></span>
         </label>
 
+        <!-- Headerbild -->
+        <fieldset>
+          <legend class="text-sm text-stone-600">Headerbild</legend>
+          <div v-if="form.headerImage" class="mt-1 flex items-center gap-3">
+            <img :src="form.headerImage.url" alt="" class="h-16 w-28 rounded object-cover">
+            <button type="button" @click="removeHeader" class="text-sm text-red-700 hover:underline">entfernen</button>
+          </div>
+          <label class="btn-add inline-block cursor-pointer">
+            {{ form.headerImage ? 'anderes Bild wählen' : '+ Bild wählen' }}
+            <input type="file" accept="image/*" @change="onHeaderSelected" class="hidden">
+          </label>
+        </fieldset>
+
         <label class="block">
           <span class="text-sm text-stone-600">Text</span>
           <textarea v-model="form.text" rows="8" placeholder="Heute habe ich …" class="input"></textarea>
         </label>
+
+        <!-- Bildergalerie -->
+        <fieldset>
+          <legend class="text-sm text-stone-600">Bildergalerie</legend>
+          <div v-for="(img, i) in form.gallery" :key="img.path" class="mt-2 flex items-center gap-2">
+            <img :src="img.url" alt="" class="h-12 w-20 shrink-0 rounded object-cover">
+            <input v-model="img.caption" placeholder="Bildunterschrift (optional)" class="input mt-0">
+            <button type="button" @click="moveGalleryImage(i, -1)" :disabled="i === 0" class="btn-remove disabled:opacity-30" title="nach vorne">↑</button>
+            <button type="button" @click="moveGalleryImage(i, 1)" :disabled="i === form.gallery.length - 1" class="btn-remove disabled:opacity-30" title="nach hinten">↓</button>
+            <button type="button" @click="removeGalleryImage(i)" class="btn-remove" title="entfernen">✕</button>
+          </div>
+          <label class="btn-add inline-block cursor-pointer">
+            + Bilder hinzufügen
+            <input type="file" accept="image/*" multiple @change="onGallerySelected" class="hidden">
+          </label>
+        </fieldset>
+
+        <p v-if="uploading" class="text-sm text-stone-500">Bild wird hochgeladen …</p>
 
         <!-- Highlights -->
         <fieldset>
@@ -153,7 +256,7 @@ async function remove() {
         <p v-if="message" class="text-sm text-red-700">{{ message }}</p>
 
         <div class="flex items-center gap-3 pt-2">
-          <button :disabled="saving" class="rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90 disabled:opacity-50">
+          <button :disabled="saving || uploading" class="rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90 disabled:opacity-50">
             {{ saving ? 'Speichern …' : 'Speichern' }}
           </button>
           <RouterLink to="/admin" class="text-sm text-stone-500 hover:underline">Abbrechen</RouterLink>

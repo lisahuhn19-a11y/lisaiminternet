@@ -3,6 +3,7 @@
 // Wird im Buch (EntrySpread) UND als Vorschau im Admin-Editor benutzt.
 import { computed } from 'vue'
 import { formatDate } from '@/utils/formatDate'
+import ImageCarousel from '@/components/book/ImageCarousel.vue'
 
 const props = defineProps({
   trip: { type: Object, required: true },
@@ -41,8 +42,9 @@ function shortUrl(url) {
         <span>{{ formatDate(entry.date) }}</span>
       </div>
 
-      <!-- Headerbild (Platzhalter, kommt mit dem Bild-Upload) -->
-      <div class="mt-4 h-32 w-full bg-stone-200"></div>
+      <!-- Headerbild (Platzhalter nur in der Vorschau) -->
+      <img v-if="entry.headerImage" :src="entry.headerImage.url" alt="" class="mt-4 h-32 w-full object-cover">
+      <div v-else-if="preview" class="mt-4 grid h-32 w-full place-items-center bg-stone-200 text-sm text-stone-400">Headerbild</div>
 
       <h1 class="mt-4 font-koulen text-3xl text-(--accent)">{{ entry.title }}</h1>
       <p class="mt-3 whitespace-pre-line">{{ entry.text }}</p>
@@ -58,8 +60,9 @@ function shortUrl(url) {
         </ul>
       </div>
 
-      <!-- Platzhalter Bildergalerie (kommt mit dem Bild-Upload) -->
-      <div class="aspect-video w-full bg-stone-200"></div>
+      <!-- Bildergalerie (Platzhalter nur in der Vorschau) -->
+      <ImageCarousel v-if="entry.gallery?.length" :images="entry.gallery" />
+      <div v-else-if="preview" class="grid aspect-video w-full place-items-center bg-stone-200 text-sm text-stone-400">Bildergalerie</div>
 
       <div v-if="recommendations.length" class="border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
         <p class="font-koulen">Empfehlungen:</p>
