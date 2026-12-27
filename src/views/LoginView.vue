@@ -29,21 +29,28 @@ async function submit() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-stone-100">
-    <!-- Navigation -->
-    <nav class="flex items-center gap-6 bg-[#765030] px-6 py-3 text-white">
-      <span class="font-koulen text-xl">Admin</span>
-      <RouterLink to="/admin" class="hover:underline" exact-active-class="underline">Übersicht</RouterLink>
-      <RouterLink to="/reisetagebuch" class="hover:underline">Zum Tagebuch</RouterLink>
-      <span class="ml-auto text-sm opacity-80">{{ auth.user?.email }}</span>
-      <button @click="logout" class="rounded border border-white/60 px-3 py-1 text-sm hover:bg-white/10">
-        Logout
-      </button>
-    </nav>
+  <div class="mx-auto my-16 max-w-sm rounded-xl bg-white p-8 shadow">
+    <h1 class="font-koulen text-3xl">Login</h1>
 
-    <!-- Hier erscheinen die Admin-Unterseiten -->
-    <div class="mx-auto max-w-5xl p-6">
-      <RouterView />
-    </div>
+    <form @submit.prevent="submit" class="mt-6 space-y-4">
+      <label class="block">
+        <span class="text-sm text-stone-600">E-Mail</span>
+        <input v-model="email" type="email" required autocomplete="username"
+          class="mt-1 w-full rounded border border-stone-300 px-3 py-2 focus:border-stone-500 focus:outline-none">
+      </label>
+
+      <label class="block">
+        <span class="text-sm text-stone-600">Passwort</span>
+        <input v-model="password" type="password" required autocomplete="current-password"
+          class="mt-1 w-full rounded border border-stone-300 px-3 py-2 focus:border-stone-500 focus:outline-none">
+      </label>
+
+      <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
+
+      <button :disabled="busy"
+        class="w-full rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90 disabled:opacity-50">
+        {{ busy ? 'Einloggen …' : 'Einloggen' }}
+      </button>
+    </form>
   </div>
 </template>
