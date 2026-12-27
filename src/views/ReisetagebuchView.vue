@@ -10,8 +10,7 @@ const { prevPage, nextPage } = useBookPages(route)
 <template>
   <div class="flex justify-center bg-stone-100 px-4 py-8">
     <div class="w-full max-w-6xl">
-      <RouterLink v-if="route.name !== 'inhalt'" to="/reisetagebuch"
-        class="mb-3 inline-block text-red-700 hover:underline">← zum Inhaltsverzeichnis</RouterLink>
+    <RouterLink :class="{ invisible: route.name === 'inhalt' }" to="/reisetagebuch" class="mb-3 inline-block text-red-700 hover:underline">← zum Inhaltsverzeichnis</RouterLink>
 
       <div class="flex items-center gap-4">
         <button :disabled="!prevPage" @click="router.push(prevPage)"
@@ -19,9 +18,26 @@ const { prevPage, nextPage } = useBookPages(route)
 
         <!-- das Buch -->
         <div class="flex min-w-0 flex-1 justify-center">
-          <div class="book rounded-2xl bg-stone-300 shadow-2xl">
-            <div class="h-full p-2 text-base">
-              <RouterView />
+                    <div class="book relative" :class="{ 'book-opening': opening }">
+            <!-- grauer Rahmen -->
+            <div class="book-frame absolute inset-0 rounded-2xl bg-stone-300 shadow-2xl"></div>
+
+            <!-- die Seiten -->
+            <div class="book-pages absolute inset-0 p-2 text-base">
+              <div class="relative h-full">
+                <RouterView v-slot="{ Component, route: r }">
+                  <Transition :name="direction" :duration="800">
+                    <component :is="Component" :key="r.path" />
+                  </Transition>
+                </RouterView>
+              </div>
+            </div>
+
+            <!-- Buchdeckel (verschwindet nach dem Aufklappen) -->
+            <div v-if="opening" class="book-cover absolute inset-y-0 right-0 w-1/2"
+                 @animationend="opening = false">
+                 <div class="cover-front cover shadow-2xl"></div>
+                 <div class="cover-back deckblatt"></div>
             </div>
           </div>
         </div>

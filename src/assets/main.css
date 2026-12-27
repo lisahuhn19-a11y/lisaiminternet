@@ -7,14 +7,23 @@
 
 
 @utility paper {
-    background-color: white;
-    background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
-    background-size: 18px 18px;
+    background-image: url('./journal/punktepapier.webp');
+    background-size: 100% 100%;
+}
+
+@utility deckblatt {
+    background-image: url('./journal/deckblatt.webp');
+    background-size: 100% 100%;
+}
+
+@utility cover {
+    background-image: url('./journal/cover.webp');
+    background-size: 100% 100%;
 }
 
 @utility book {
     width: min(100%, calc((100dvh - 10rem) * 1.5));
-    aspect-ratio: 3/2;
+    aspect-ratio: 420/297;
     container-type: inline-size;
     --u: calc(100cqw / 1100);
   --spacing: calc(4 * var(--u));
