@@ -48,4 +48,23 @@ export const useDiaryStore = defineStore('diary', () => {
     entries.value = entries.value.filter(e => e.id !== id)
   }
 
-  return { trips, entries, loaded, error, load, saveEntry, deleteEntry }})
+  // Reise speichern: gleich wie bei den Einträgen
+  async function saveTrip(trip) {
+    const { id, ...data } = trip
+    if (id) {
+      await setDoc(doc(db, 'trips', id), data)
+      trips.value = trips.value.map(t => (t.id === id ? { id, ...data } : t))
+      return id
+    }
+    const newDoc = await addDoc(collection(db, 'trips'), data)
+    trips.value.push({ id: newDoc.id, ...data })
+    return newDoc.id
+  }
+
+  async function deleteTrip(id) {
+    await deleteDoc(doc(db, 'trips', id))
+    trips.value = trips.value.filter(t => t.id !== id)
+  }
+
+  return { trips, entries, loaded, error, load, saveEntry, deleteEntry, saveTrip, deleteTrip }
+})

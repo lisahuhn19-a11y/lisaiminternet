@@ -37,6 +37,8 @@ const router = createRouter({
         {path: '', component: () => import('@/views/admin/Dashboard.vue')},
         {path: 'eintrag/neu', component: () => import('@/views/admin/EntryEditor.vue')},
         {path: 'eintrag/:id', component: () => import('@/views/admin/EntryEditor.vue')},
+        {path: 'reise/neu', component: () => import('@/views/admin/TripEditor.vue')},
+        {path: 'reise/:id', component: () => import('@/views/admin/TripEditor.vue')},
       ],
     },
     {path: '/login', component: () => import('@/views/LoginView.vue')},

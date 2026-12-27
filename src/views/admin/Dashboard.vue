@@ -24,7 +24,9 @@ const tripsWithEntries = computed(() =>
     <div class="flex items-center justify-between">
       <h1 class="font-koulen text-3xl">Reisetagebuch</h1>
       <!-- kommt im nächsten Schritt -->
-      <button disabled class="rounded bg-[#765030] px-4 py-2 text-white opacity-50">+ Neue Reise</button>
+      <RouterLink to="/admin/reise/neu" class="rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90">
+        + Neue Reise
+      </RouterLink>
     </div>
 
     <p v-if="!diary.loaded" class="mt-6 text-stone-500">Wird geladen …</p>
