@@ -16,14 +16,15 @@ async function toWebp(file, maxSize = 1600, quality = 0.82) {
   )
 }
 
-// Lädt ein Bild hoch und gibt { url, path } zurück.
+// Lädt ein Bild hoch und gibt { url, path, focusX, focusY } zurück.
 // url = Adresse zum Anzeigen, path = Speicherort (brauchen wir zum Löschen)
+// focusX / focusY = Fokuspunkt in Prozent, neue Bilder starten in der Mitte
 export async function uploadImage(file, folder) {
   const blob = await toWebp(file)
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`
   const fileRef = storageRef(storage, path)
   await uploadBytes(fileRef, blob, { contentType: 'image/webp' })
-  return { url: await getDownloadURL(fileRef), path }
+  return { url: await getDownloadURL(fileRef), path, focusX: 50, focusY: 50 }
 }
 
 // Löscht ein Bild aus dem Storage (Fehler werden nur gemeldet, nicht abgebrochen)

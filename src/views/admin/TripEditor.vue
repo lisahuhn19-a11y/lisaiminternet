@@ -3,6 +3,9 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDiaryStore } from '@/stores/diary'
 import { slugify } from '@/utils/slugify'
+import { uploadImage, deleteImage } from '@/utils/upload'
+import CoverCollage from '@/components/book/CoverCollage.vue'
+import FocusPicker from '@/components/admin/FocusPicker.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,11 +25,16 @@ watch(
   loaded => {
     if (!loaded || form.value) return
     if (isNew.value) {
-      form.value = { title: '', country: '', slug: '', startDate: '', endDate: '' }
+      form.value = { title: '', country: '', slug: '', startDate: '', endDate: '', cover: [null, null, null, null, null] }
     } else {
       const trip = diary.trips.find(t => t.id === route.params.id)
       form.value = trip ? JSON.parse(JSON.stringify(trip)) : null
       slugTouched.value = true
+      // ältere Reisen haben noch keine Kollage: immer 5 Felder
+      if (form.value) {
+        const cover = form.value.cover || []
+        form.value.cover = [0, 1, 2, 3, 4].map(i => cover[i] || null)
+      }
     }
   },
   { immediate: true }
@@ -56,9 +64,55 @@ const problems = computed(() => {
   return list
 })
 
-// --- Speichern / Löschen ---
 const saving = ref(false)
 const message = ref('')
+
+// --- Kollage ---
+// Klick auf ein Feld öffnet die Bildauswahl. Bilder werden sofort hochgeladen,
+// entfernte Bilder erst beim Speichern wirklich gelöscht.
+const fileInput = ref(null)
+const uploading = ref(false)
+const removedPaths = []
+let slotIndex = 0
+
+function pickSlot(i) {
+  slotIndex = i
+  fileInput.value.click()
+}
+
+async function onCoverSelected(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  uploading.value = true
+  message.value = ''
+  try {
+    const old = form.value.cover[slotIndex]
+    if (old) removedPaths.push(old.path)
+    form.value.cover[slotIndex] = await uploadImage(file, 'trips')
+  } catch (e) {
+    message.value = 'Bild-Upload hat nicht geklappt: ' + e.message
+  } finally {
+    uploading.value = false
+    event.target.value = ''
+  }
+}
+
+function removeSlot(i) {
+  removedPaths.push(form.value.cover[i].path)
+  form.value.cover[i] = null
+  if (focusIndex.value === i) focusIndex.value = null
+}
+
+// --- Ausschnitt (Fokuspunkt) für ein Feld der Kollage ---
+const focusIndex = ref(null) // welches Feld gerade bearbeitet wird (null = keins)
+
+function setCoverFocus({ focusX, focusY }) {
+  const image = form.value.cover[focusIndex.value]
+  image.focusX = focusX
+  image.focusY = focusY
+}
+
+// --- Speichern / Löschen ---
 
 async function save() {
   if (problems.value.length) return
@@ -66,6 +120,7 @@ async function save() {
   message.value = ''
   try {
     await diary.saveTrip({ ...form.value, slug: slugify(form.value.slug) })
+    await Promise.all(removedPaths.map(deleteImage))
     router.push('/admin')
   } catch (e) {
     message.value = 'Speichern hat nicht geklappt: ' + e.message
@@ -81,6 +136,8 @@ async function remove() {
   }
   if (!confirm(`Reise «${form.value.title}» wirklich löschen?`)) return
   await diary.deleteTrip(form.value.id)
+  const paths = [...form.value.cover.map(img => img?.path), ...removedPaths]
+  await Promise.all(paths.map(deleteImage))
   router.push('/admin')
 }
 </script>
@@ -127,13 +184,28 @@ async function remove() {
         </span>
       </label>
 
+      <!-- Kollage -->
+      <fieldset>
+        <legend class="text-sm text-stone-600">Kollage (Klick auf ein Feld, um ein Bild zu wählen)</legend>
+        <CoverCollage :images="form.cover" editable @pick="pickSlot" @remove="removeSlot" @focus="focusIndex = $event" class="mt-2" />
+        <input ref="fileInput" type="file" accept="image/*" @change="onCoverSelected" class="hidden">
+        <div v-if="focusIndex !== null && form.cover[focusIndex]" class="mt-3 rounded border border-stone-200 p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-stone-600">Ausschnitt für Feld {{ focusIndex + 1 }}</span>
+            <button type="button" @click="focusIndex = null" class="text-sm text-[#765030] hover:underline">Fertig</button>
+          </div>
+          <FocusPicker :image="form.cover[focusIndex]" @update="setCoverFocus" />
+        </div>
+        <p v-if="uploading" class="mt-2 text-sm text-stone-500">Bild wird hochgeladen …</p>
+      </fieldset>
+
       <ul v-if="problems.length" class="space-y-1 text-sm text-red-700">
         <li v-for="p in problems" :key="p">{{ p }}</li>
       </ul>
       <p v-if="message" class="text-sm text-red-700">{{ message }}</p>
 
       <div class="flex items-center gap-3 pt-2">
-        <button :disabled="saving || problems.length"
+        <button :disabled="saving || uploading || problems.length"
           class="rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90 disabled:opacity-50">
           {{ saving ? 'Speichern …' : 'Speichern' }}
         </button>

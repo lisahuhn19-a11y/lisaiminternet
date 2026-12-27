@@ -4,6 +4,7 @@
 import { computed } from 'vue'
 import { formatDate } from '@/utils/formatDate'
 import ImageCarousel from '@/components/book/ImageCarousel.vue'
+import { focusStyle } from '@/utils/focus'
 
 const props = defineProps({
   trip: { type: Object, required: true },
@@ -43,7 +44,7 @@ function shortUrl(url) {
       </div>
 
       <!-- Headerbild (Platzhalter nur in der Vorschau) -->
-      <img v-if="entry.headerImage" :src="entry.headerImage.url" alt="" class="mt-4 h-32 w-full object-cover">
+      <img v-if="entry.headerImage" :src="entry.headerImage.url" alt="" class="mt-4 h-32 w-full object-cover" :style="focusStyle(entry.headerImage)">
       <div v-else-if="preview" class="mt-4 grid h-32 w-full place-items-center bg-stone-200 text-sm text-stone-400">Headerbild</div>
 
       <h1 class="mt-4 font-koulen text-3xl text-(--accent)">{{ entry.title }}</h1>

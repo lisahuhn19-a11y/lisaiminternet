@@ -1,6 +1,7 @@
 <script setup>
 // Bildergalerie mit Pfeilen. Die Pfeile haben die Seitenfarbe (--accent).
 import { ref, computed, watch } from 'vue'
+import { focusStyle } from '@/utils/focus'
 
 const props = defineProps({
   images: { type: Array, default: () => [] }, // [{ url, caption }]
@@ -25,7 +26,7 @@ function next() {
 <template>
   <figure v-if="current">
     <div class="relative">
-      <img :src="current.url" :alt="current.caption || ''" class="aspect-video w-full object-cover">
+      <img :src="current.url" :alt="current.caption || ''" class="aspect-video w-full object-cover" :style="focusStyle(current)">
 
       <template v-if="images.length > 1">
         <button type="button" @click="prev" aria-label="vorheriges Bild"

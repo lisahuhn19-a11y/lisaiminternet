@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDiaryStore } from '@/stores/diary'
 import EntryPages from '@/components/book/EntryPages.vue'
 import { uploadImage, deleteImage } from '@/utils/upload'
+import FocusPicker from '@/components/admin/FocusPicker.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -122,6 +123,20 @@ function moveGalleryImage(i, direction) {
   ;[g[i], g[j]] = [g[j], g[i]]
 }
 
+// --- Ausschnitt (Fokuspunkt) ---
+// In der Galerie ist immer nur ein Ausschnitt-Wähler offen (gemerkt über den path des Bildes)
+const focusOpenPath = ref(null)
+
+function toggleGalleryFocus(img) {
+  focusOpenPath.value = focusOpenPath.value === img.path ? null : img.path
+}
+
+// Fokuspunkt direkt im Bild-Objekt setzen → Vorschau passt sich sofort an
+function setFocus(image, { focusX, focusY }) {
+  image.focusX = focusX
+  image.focusY = focusY
+}
+
 // --- Speichern / Löschen ---
 
 async function save() {
@@ -203,6 +218,7 @@ async function remove() {
             <img :src="form.headerImage.url" alt="" class="h-16 w-28 rounded object-cover">
             <button type="button" @click="removeHeader" class="text-sm text-red-700 hover:underline">entfernen</button>
           </div>
+          <FocusPicker v-if="form.headerImage" :image="form.headerImage" @update="setFocus(form.headerImage, $event)" />
           <label class="btn-add inline-block cursor-pointer">
             {{ form.headerImage ? 'anderes Bild wählen' : '+ Bild wählen' }}
             <input type="file" accept="image/*" @change="onHeaderSelected" class="hidden">
@@ -217,12 +233,17 @@ async function remove() {
         <!-- Bildergalerie -->
         <fieldset>
           <legend class="text-sm text-stone-600">Bildergalerie</legend>
-          <div v-for="(img, i) in form.gallery" :key="img.path" class="mt-2 flex items-center gap-2">
-            <img :src="img.url" alt="" class="h-12 w-20 shrink-0 rounded object-cover">
-            <input v-model="img.caption" placeholder="Bildunterschrift (optional)" class="input mt-0">
-            <button type="button" @click="moveGalleryImage(i, -1)" :disabled="i === 0" class="btn-remove disabled:opacity-30" title="nach vorne">↑</button>
-            <button type="button" @click="moveGalleryImage(i, 1)" :disabled="i === form.gallery.length - 1" class="btn-remove disabled:opacity-30" title="nach hinten">↓</button>
-            <button type="button" @click="removeGalleryImage(i)" class="btn-remove" title="entfernen">✕</button>
+          <div v-for="(img, i) in form.gallery" :key="img.path">
+            <div class="mt-2 flex items-center gap-2">
+              <img :src="img.url" alt="" class="h-12 w-20 shrink-0 rounded object-cover">
+              <input v-model="img.caption" placeholder="Bildunterschrift (optional)" class="input mt-0">
+              <button type="button" @click="toggleGalleryFocus(img)" class="btn-remove text-xs"
+                :class="{ 'text-[#765030]': focusOpenPath === img.path }" title="Ausschnitt wählen">Ausschnitt</button>
+              <button type="button" @click="moveGalleryImage(i, -1)" :disabled="i === 0" class="btn-remove disabled:opacity-30" title="nach vorne">↑</button>
+              <button type="button" @click="moveGalleryImage(i, 1)" :disabled="i === form.gallery.length - 1" class="btn-remove disabled:opacity-30" title="nach hinten">↓</button>
+              <button type="button" @click="removeGalleryImage(i)" class="btn-remove" title="entfernen">✕</button>
+            </div>
+            <FocusPicker v-if="focusOpenPath === img.path" :image="img" @update="setFocus(img, $event)" />
           </div>
           <label class="btn-add inline-block cursor-pointer">
             + Bilder hinzufügen

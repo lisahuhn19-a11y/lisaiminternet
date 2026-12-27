@@ -33,7 +33,10 @@ const tripsWithEntries = computed(() =>
 
     <div v-for="trip in tripsWithEntries" :key="trip.id" class="mt-6 rounded-xl bg-white p-5 shadow-sm">
       <div class="flex items-baseline justify-between">
-        <h2 class="font-koulen text-2xl">{{ trip.title }}</h2>
+        <RouterLink :to="`/admin/reise/${trip.id}`" class="group">
+          <h2 class="inline font-koulen text-2xl group-hover:underline">{{ trip.title }}</h2>
+          <span class="ml-2 text-sm text-stone-400">bearbeiten →</span>
+        </RouterLink>
         <span class="text-sm text-stone-500">
           {{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}
         </span>
