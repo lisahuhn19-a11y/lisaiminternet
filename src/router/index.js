@@ -34,6 +34,7 @@ const router = createRouter({
       component: () => import('@/layouts/AdminLayout.vue'),
       meta: {requiresAdmin: true},
       children: [
+        {path: '', component: () => import('@/views/admin/Dashboard.vue')},
         {path: 'eintrag/neu', component: () => import('@/views/admin/EntryEditor.vue')},
         {path: 'eintrag/:id', component: () => import('@/views/admin/EntryEditor.vue')},
       ],
