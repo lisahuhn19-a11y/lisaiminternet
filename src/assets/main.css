@@ -28,7 +28,7 @@
     container-type: inline-size;
     --u: calc(100cqw / 1100);
     --page-radius: calc(100cqw * 6/420);
-    --frame-radius: calc(var(--page-radius) * 8 * var(--u));
+    --frame-radius: calc(var(--page-radius) + 8 * var(--u));
     --spacing: calc(4 * var(--u));
     --text-xs: calc(12 * var(--u));
     --text-sm: calc(14 * var(--u));

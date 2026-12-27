@@ -71,7 +71,7 @@ const rightEntries = computed(() => splitPages(spreadEntries.value)[1])
       <ul class="list-disc space-y-2 pl-5" :class="side === 0 ? 'mt-4' : 'mt-11'">
         <li v-for="entry in pageEntries" :key="entry.id">
           <RouterLink :to="{ name: 'eintrag', params: { reise: trip.slug, eintrag: entry.id } }"
-            class="block truncate hover:text-blue hover:underline">
+            class="block truncate hover:text-blue-700 hover:underline">
             {{ formatDate(entry.date) }} – {{ entry.title }}
           </RouterLink>
         </li>
