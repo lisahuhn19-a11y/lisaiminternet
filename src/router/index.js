@@ -35,9 +35,6 @@ const router = createRouter({
       meta: {requiresAdmin: true},
       children: [
         {path: '', component: () => import('@/views/admin/Dashboard.vue')},
-        {path: 'posts', component: () => import('@/views/admin/PostList.vue')},
-        {path: 'posts/new', component: () => import('@/views/admin/PostEditor.vue')},
-        {path: 'posts/:id/edit', component: () => import('@/views/admin/PostEditor.vue')},
       ],
     },
     {path: '/login', component: () => import('@/views/LoginView.vue')},
@@ -46,6 +43,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
+  await auth.init()
   if (to.matched.some(r => r.meta.requiresAdmin) && !auth.isAdmin) {
     return {path: '/login', query: {redirect: to.fullPath}}
   }

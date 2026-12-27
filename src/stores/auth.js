@@ -1,17 +1,36 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { auth } from '@/firebase'
+
+const ADMIN_UID = 'bXvPXiOuM9SJbRnTunq0MBtOxLH2'
 
 export const useAuthStore = defineStore('auth', () => {
-  // TODO: Hier den eingeloggten Firebase-User speichern.
-  // - Mit onAuthStateChanged(auth, ...) aus 'firebase/auth' (auth aus '@/firebase') den User aktuell halten
-  // - login(email, passwort) mit signInWithEmailAndPassword programmieren
-  // - logout() mit signOut programmieren
-  // - isAdmin richtig berechnen (z.B. UID oder E-Mail mit deiner Admin-UID vergleichen,
-  //   oder über Custom Claims / ein Firestore-Dokument prüfen)
   const user = ref(null)
+  let readyPromise = null
+
+  function init() {
+    if (!readyPromise) {
+      readyPromise = new Promise(resolve => {
+        onAuthStateChanged(auth, u => {
+          user.value = u
+          resolve()
+        })
+      })
+    }
+    return readyPromise
+  }
 
   // Solange das nicht programmiert ist, ist niemand Admin -> /admin leitet auf /login um
-  const isAdmin = computed(() => false)
+  const isAdmin = computed(() => user.value?.uid ===ADMIN_UID)
 
-  return { user, isAdmin }
+  async function login(email, password) {
+    await signInWithEmailAndPassword(auth, email, password)    
+  }
+
+  async function logout() {
+    await signOut(auth)
+  }
+
+  return { user, isAdmin, init, login, logout }
 })

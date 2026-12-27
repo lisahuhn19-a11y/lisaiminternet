@@ -1,11 +1,50 @@
 <script setup>
-// TODO: Admin-Dashboard programmieren
-// - Übersicht anzeigen, z.B. Anzahl Beiträge (aus Firestore, db aus '@/firebase')
-// - Schnellzugriff-Link "Neuen Beitrag erstellen" -> /admin/posts/new
+import { computed } from 'vue'
+import { useDiaryStore } from '@/stores/diary'
+import { formatDate } from '@/utils/formatDate'
+
+const diary = useDiaryStore()
+diary.load()
+
+// Reisen nach Datum, darunter jeweils ihre Einträge
+const tripsWithEntries = computed(() =>
+  [...diary.trips]
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .map(trip => ({
+      ...trip,
+      entries: diary.entries
+        .filter(e => e.tripId === trip.id)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    }))
+)
 </script>
 
 <template>
   <div>
-    <!-- Dashboard-Inhalt -->
+    <div class="flex items-center justify-between">
+      <h1 class="font-koulen text-3xl">Reisetagebuch</h1>
+      <!-- kommt im nächsten Schritt -->
+      <button disabled class="rounded bg-[#765030] px-4 py-2 text-white opacity-50">+ Neue Reise</button>
+    </div>
+
+    <p v-if="!diary.loaded" class="mt-6 text-stone-500">Wird geladen …</p>
+
+    <div v-for="trip in tripsWithEntries" :key="trip.id" class="mt-6 rounded-xl bg-white p-5 shadow-sm">
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-koulen text-2xl">{{ trip.title }}</h2>
+        <span class="text-sm text-stone-500">
+          {{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}
+        </span>
+      </div>
+
+      <ul class="mt-3 divide-y divide-stone-100">
+        <li v-for="entry in trip.entries" :key="entry.id" class="flex items-center gap-3 py-2">
+          <span class="size-3 shrink-0 rounded-full" :style="{ background: entry.color || '#b91c1c' }"></span>
+          <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date) }}</span>
+          <span class="truncate">{{ entry.title }}</span>
+        </li>
+        <li v-if="!trip.entries.length" class="py-2 text-sm text-stone-400">Noch keine Einträge</li>
+      </ul>
+    </div>
   </div>
 </template>
