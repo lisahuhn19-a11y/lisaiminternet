@@ -1,18 +1,19 @@
 import { computed } from 'vue'
-import { trips, entries } from '@/data/dummy'
+import { useDiaryStore } from '@/stores/diary'
 import {paginate, TOC_FIRST, TRIP_FIRST} from '@/utils/paginate'
 
 export function useBookPages(route) {
+  const diary = useDiaryStore()
   const pages = computed(() => {
     const list = []
-    const sortedTrips = [...trips].sort((a, b) => a.startDate.localeCompare(b.startDate))
+    const sortedTrips = [...diary.trips].sort((a, b) => a.startDate.localeCompare(b.startDate))
 
     paginate(sortedTrips, TOC_FIRST).forEach((_, i) => {
       list.push({name: 'inhalt', query: i==0 ? {} : {seite: i+1}})
     })
 
     for (const trip of sortedTrips) {
-      const tripEntries = entries
+      const tripEntries = diary.entries
         .filter(e => e.tripId === trip.id)
         .sort((a, b) => a.date.localeCompare(b.date))
       paginate(tripEntries, TRIP_FIRST).forEach((_, i) => {

@@ -2,6 +2,11 @@
 import {ref, watch} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBookPages } from '@/composables/useBookPages'
+import { useDiaryStore } from '@/stores/diary'
+
+// Daten aus Firestore laden
+const diary = useDiaryStore()
+diary.load()
 
 const route = useRoute()
 const router = useRouter()
@@ -28,7 +33,8 @@ const opening = ref(true)
 
         <!-- das Buch -->
         <div class="flex min-w-0 flex-1 justify-center">
-          <div class="book relative" :class="{ 'book-opening': opening }">
+          <p v-if="!diary.loaded" class="text-stone-500">{{ diary.error ? 'Fehler beim Laden: ' + diary.error : 'Tagebuch wird geladen …' }}</p>
+          <div v-else class="book relative" :class="{ 'book-opening': opening }">
             <!-- grauer Rahmen -->
             <div class="book-frame absolute inset-0 rounded-(--frame-radius) bg-[#765030] shadow-2xl"></div>
 

@@ -1,14 +1,15 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { trips, entries } from '@/data/dummy'
+import { useDiaryStore } from '@/stores/diary'
 import { formatDate } from '@/utils/formatDate'
 import { paginate, splitPages, TRIP_FIRST } from '@/utils/paginate'
+const diary = useDiaryStore()
 
 const route = useRoute()
-const trip = computed(() => trips.find(t => t.slug === route.params.reise))
+const trip = computed(() => diary.trips.find(t => t.slug === route.params.reise))
 const tripEntries = computed(() =>
-  entries
+  diary.entries
     .filter(e => e.tripId === trip.value?.id)
     .sort((a, b) => a.date.localeCompare(b.date))
 )
@@ -34,7 +35,7 @@ const rightEntries = computed(() => splitPages(spreadEntries.value)[1])
   <div v-if="trip && spreadNumber === 1" class="grid h-full grid-cols-2">
 
     <!-- LINKS: Land, Zeitraum, Kollage -->
-    <section class="paper overflow-hidden rounded-l-(--page-radius) border-r border-stone-200 p-10">
+    <section class="paper overflow-hidden rounded-l-(--page-radius) page-divider p-10">
       <h1 :class="titleSize" class="font-koulen uppercase tracking-[0.3em] break-words">{{ trip.country }}</h1>
       <p class="mt-2">{{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}</p>
 
@@ -66,7 +67,7 @@ const rightEntries = computed(() => splitPages(spreadEntries.value)[1])
   <div v-else-if="trip" class="grid h-full grid-cols-2">
     <section v-for="(pageEntries, side) in [leftEntries, rightEntries]" :key="side"
       class="paper overflow-hidden p-10"
-      :class="side === 0 ? 'rounded-l-(--page-radius) border-r border-stone-200' : 'rounded-r-(--page-radius)'">
+      :class="side === 0 ? 'rounded-l-(--page-radius) page-divider' : 'rounded-r-(--page-radius)'">
       <h2 v-if="side === 0" class="font-koulen text-xl">Reise im Überblick (Fortsetzung):</h2>
       <ul class="list-disc space-y-2 pl-5" :class="side === 0 ? 'mt-4' : 'mt-11'">
         <li v-for="entry in pageEntries" :key="entry.id">

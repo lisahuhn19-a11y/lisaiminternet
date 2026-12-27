@@ -1,15 +1,16 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { trips, entries } from '@/data/dummy'
+import { useDiaryStore } from '@/stores/diary'
 import { formatDate } from '@/utils/formatDate'
 import { paginate, splitPages, TOC_FIRST } from '@/utils/paginate'
+const diary = useDiaryStore()
 
 const route = useRoute()
 
-const sortedTrips = computed(() => [...trips].sort((a, b) => a.startDate.localeCompare(b.startDate)))
-const latest = computed(() => [...entries].sort((a, b) => b.date.localeCompare(a.date))[0])
-const latestTrip = computed(() => trips.find(t => t.id === latest.value?.tripId))
+const sortedTrips = computed(() => [...diary.trips].sort((a, b) => a.startDate.localeCompare(b.startDate)))
+const latest = computed(() => [...diary.entries].sort((a, b) => b.date.localeCompare(a.date))[0])
+const latestTrip = computed(() => diary.trips.find(t => t.id === latest.value?.tripId))
 
 // Welche Doppelseite vom Inhaltsverzeichnis? (1 = erste)
 const spreadNumber = computed(() => Number(route.query.seite ?? 1))
@@ -32,7 +33,7 @@ const [leftTrips, rightTrips] = [
       <RouterLink v-if="latest"
         :to="{ name: 'eintrag', params: { reise: latestTrip.slug, eintrag: latest.id } }"
         :style="{ borderColor: latest.color ?? '#b91c1c' }"
-        class="mb-8 block rounded-lg border-2 bg-white p-4 hover:bg-stone-50">
+        class="mb-8 block rounded-lg border-(length:--line-2) bg-white p-4 hover:bg-stone-50">
         <p class="text-xs uppercase tracking-widest" :style="{ color: latest.color ?? '#b91c1c' }">Neuster Eintrag</p>
         <p class="font-koulen text-xl">{{ latest.title }}</p>
         <p class="text-sm text-stone-500">{{ latestTrip.country }} · {{ formatDate(latest.date) }}</p>
@@ -55,7 +56,7 @@ const [leftTrips, rightTrips] = [
   <div v-else class="grid h-full grid-cols-2">
     <section v-for="(pageTrips, side) in [leftTrips, rightTrips]" :key="side"
       class="paper overflow-hidden p-10"
-      :class="side === 0 ? 'rounded-l-(--page-radius) border-r border-stone-200' : 'rounded-r-(--page-radius)'">
+      :class="side === 0 ? 'rounded-l-(--page-radius) page-divider' : 'rounded-r-(--page-radius)'">
       <h2 v-if="side === 0" class="font-koulen text-2xl">Inhaltsverzeichnis (Fortsetzung)</h2>
       <ul class="space-y-3" :class="side === 0 ? 'mt-6' : 'mt-15'">
         <li v-for="trip in pageTrips" :key="trip.id">

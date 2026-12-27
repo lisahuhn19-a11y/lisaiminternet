@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { trips, entries } from '@/data/dummy'
+import { useDiaryStore } from '@/stores/diary'
 import { formatDate } from '@/utils/formatDate'
+const diary = useDiaryStore()
 
 const route = useRoute()
-const trip = computed(() => trips.find(t => t.slug === route.params.reise))
-const entry = computed(() => entries.find(e => e.id === route.params.eintrag))
+const trip = computed(() => diary.trips.find(t => t.slug === route.params.reise))
+const entry = computed(() => diary.entries.find(e => e.id === route.params.eintrag))
 const accentStyle = computed(() => {
   const color = entry.value?.color || '#b91c9c'
   return {
@@ -24,7 +25,7 @@ function shortUrl(url) {
 <template>
   <div v-if="trip && entry" class="grid h-full grid-cols-2" :style="accentStyle">
     <!-- LINKS -->
-    <section class="paper overflow-y-auto rounded-l-(--page-radius) border-r border-stone-200 p-10">
+    <section class="paper overflow-y-auto rounded-l-(--page-radius) page-divider p-10">
       <!-- Kopfzeile: "CHILE, SANTIAGO ........ 15.08.2027" -->
       <div class="flex items-end font-koulen uppercase">
         <RouterLink :to="{ name: 'reise', params: { reise: trip.slug } }">
@@ -44,7 +45,7 @@ function shortUrl(url) {
     <!-- RECHTS -->
     <section class="paper space-y-6 overflow-y-auto rounded-r-(--page-radius) p-10">
       <!-- Box wächst mit, weil keine Höhe angegeben ist -->
-      <div v-if="entry.highlights.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
+      <div v-if="entry.highlights.length" class="border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
         <p class="font-koulen">Persönliche Highlights:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="h in entry.highlights" :key="h">{{ h }}</li>
@@ -54,7 +55,7 @@ function shortUrl(url) {
       <!-- Platzhalter Bildergalerie (kommt in Phase 4) -->
       <div class="aspect-video w-full bg-stone-200"></div>
 
-      <div v-if="entry.recommendations.length" class="border-2 border-(--accent) bg-(--accent-soft) p-4">
+      <div v-if="entry.recommendations.length" class="border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
         <p class="font-koulen">Empfehlungen:</p>
         <ul class="mt-1 list-disc pl-5">
           <li v-for="rec in entry.recommendations" :key="rec.text">

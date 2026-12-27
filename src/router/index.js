@@ -24,6 +24,7 @@ const router = createRouter({
         { path: '', name: 'inhalt', component: () => import('@/components/book/TocSpread.vue') },
         { path: ':reise', name: 'reise', component: () => import('@/components/book/TripSpread.vue') },
         { path: ':reise/:eintrag', name: 'eintrag', component: () => import('@/components/book/EntrySpread.vue') },
+        
       ],
     },
 

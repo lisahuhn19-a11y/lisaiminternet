@@ -4,13 +4,13 @@ import { getFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD2whdIYR0QlMrYS4ASEyRCZXPHLfSFQCc",
-  authDomain: "miaumass.firebaseapp.com",
-  projectId: "miaumass",
-  storageBucket: "miaumass.firebasestorage.app",
-  messagingSenderId: "987929718658",
-  appId: "1:987929718658:web:274ac9bc8bf2f911bf299b"
-}
+  apiKey: "AIzaSyCQjVS5_z1dggfhKVUUVuOudhZe4fk_B3Q",
+  authDomain: "lisaiminternet-83c00.firebaseapp.com",
+  projectId: "lisaiminternet-83c00",
+  storageBucket: "lisaiminternet-83c00.firebasestorage.app",
+  messagingSenderId: "775112827630",
+  appId: "1:775112827630:web:19cc60797a125307b949ff"
+};
 
 
 const app = initializeApp(firebaseConfig)

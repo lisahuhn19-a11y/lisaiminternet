@@ -6,9 +6,19 @@
 }
 
 /* ------------- Hintergründe --------------*/
+/* Erste Ebene = Mittellinie (nur sichtbar mit page-divider), zweite Ebene = Papier */
 @utility paper {
-    background-image: url('./journal/punktepapier.webp');
-    background-size: 100% 100%;
+    background-image:
+        linear-gradient(var(--color-stone-200), var(--color-stone-200)),
+        url('./journal/punktepapier.webp');
+    background-size: var(--divider-width, 0px) calc(100% - 2 * var(--page-radius)), 100% 100%;
+    background-position: right center, 0 0;
+    background-repeat: no-repeat;
+}
+
+/* Linie zwischen den Seiten: endet oben/unten dort, wo die Eckenrundung beginnt */
+@utility page-divider {
+    --divider-width: var(--line-1);
 }
 
 @utility deckblatt {
@@ -30,6 +40,9 @@
     --page-radius: calc(100cqw * 6/420);
     --frame-radius: calc(var(--page-radius) + 8 * var(--u));
     --spacing: calc(4 * var(--u));
+    /* Liniendicken wachsen mit dem Buch mit (wie Schrift und Abstände) */
+    --line-1: calc(1 * var(--u));
+    --line-2: calc(2 * var(--u));
     --text-xs: calc(12 * var(--u));
     --text-sm: calc(14 * var(--u));
     --text-base: calc(16 * var(--u));
