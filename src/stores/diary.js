@@ -1,15 +1,19 @@
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { collection, getDocs, doc, setDoc, addDoc, deleteDoc } from 'firebase/firestore'
 import { db } from '@/firebase'
 
 // Hier liegen alle Reisen und Einträge aus Firestore.
-// Alle Buchseiten holen ihre Daten von hier statt aus dummy.js.
+// Alle Buchseiten holen ihre Daten von hier.
 export const useDiaryStore = defineStore('diary', () => {
   const trips = ref([])
   const entries = ref([])
   const loaded = ref(false)
   const error = ref(null)
+
+  // Nur veröffentlichte Einträge (fürs öffentliche Buch).
+  // Einträge ohne das Feld "published" (ältere) gelten als veröffentlicht.
+  const publishedEntries = computed(() => entries.value.filter(e => e.published !== false))
 
   // Lädt beide Sammlungen einmal aus Firestore
   async function load() {
@@ -66,5 +70,5 @@ export const useDiaryStore = defineStore('diary', () => {
     trips.value = trips.value.filter(t => t.id !== id)
   }
 
-  return { trips, entries, loaded, error, load, saveEntry, deleteEntry, saveTrip, deleteTrip }
+  return { trips, entries, publishedEntries, loaded, error, load, saveEntry, deleteEntry, saveTrip, deleteTrip }
 })

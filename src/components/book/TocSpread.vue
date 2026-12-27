@@ -9,7 +9,7 @@ const diary = useDiaryStore()
 const route = useRoute()
 
 const sortedTrips = computed(() => [...diary.trips].sort((a, b) => a.startDate.localeCompare(b.startDate)))
-const latest = computed(() => [...diary.entries].sort((a, b) => b.date.localeCompare(a.date))[0])
+const latest = computed(() => [...diary.publishedEntries].sort((a, b) => b.date.localeCompare(a.date))[0])
 const latestTrip = computed(() => diary.trips.find(t => t.id === latest.value?.tripId))
 
 // Welche Doppelseite vom Inhaltsverzeichnis? (1 = erste)

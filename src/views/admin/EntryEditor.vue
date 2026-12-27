@@ -29,6 +29,7 @@ function emptyEntry() {
     recommendations: [],
     headerImage: null,
     gallery: [],
+    published: false, // neue Einträge sind zuerst Entwürfe
   }
 }
 
@@ -47,6 +48,7 @@ watch(
       if (form.value) {
         form.value.headerImage ??= null
         form.value.gallery ??= []
+        form.value.published ??= true
       }
     }
   },
@@ -276,6 +278,13 @@ async function remove() {
 
         <p v-if="message" class="text-sm text-red-700">{{ message }}</p>
 
+        <!-- Veröffentlichen: nur veröffentlichte Einträge erscheinen im Buch -->
+        <label class="flex items-center gap-3 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2">
+          <input v-model="form.published" type="checkbox" class="size-5 cursor-pointer accent-[#765030]">
+          <span class="font-medium">Veröffentlicht (im Buch sichtbar)</span>
+          <span v-if="!form.published" class="text-sm text-stone-500">Entwurf – nur du siehst ihn</span>
+        </label>
+
         <div class="flex items-center gap-3 pt-2">
           <button :disabled="saving || uploading" class="rounded bg-[#765030] px-4 py-2 text-white hover:opacity-90 disabled:opacity-50">
             {{ saving ? 'Speichern …' : 'Speichern' }}
@@ -289,7 +298,10 @@ async function remove() {
 
       <!-- ================= VORSCHAU ================= -->
       <div class="lg:sticky lg:top-6">
-        <p class="mb-2 text-sm text-stone-500">Vorschau</p>
+        <p class="mb-2 text-sm text-stone-500">
+          Vorschau
+          <span v-if="!form.published" class="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-600">Entwurf</span>
+        </p>
         <div class="book relative">
           <div class="absolute inset-0 rounded-(--frame-radius) bg-[#765030] shadow-xl"></div>
           <div class="absolute inset-0 p-2 text-base">

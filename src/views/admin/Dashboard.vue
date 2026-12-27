@@ -49,6 +49,7 @@ const tripsWithEntries = computed(() =>
             <span class="size-3 shrink-0 rounded-full" :style="{ background: entry.color || '#b91c1c' }"></span>
             <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date) }}</span>
             <span class="truncate">{{ entry.title }}</span>
+            <span v-if="entry.published === false" class="shrink-0 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-600">Entwurf</span>
             <span class="ml-auto shrink-0 text-sm text-stone-400">bearbeiten →</span>
           </RouterLink>
         </li>

@@ -13,7 +13,7 @@ export function useBookPages(route) {
     })
 
     for (const trip of sortedTrips) {
-      const tripEntries = diary.entries
+      const tripEntries = diary.publishedEntries
         .filter(e => e.tripId === trip.id)
         .sort((a, b) => a.date.localeCompare(b.date))
       paginate(tripEntries, TRIP_FIRST).forEach((_, i) => {

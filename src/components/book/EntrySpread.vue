@@ -7,7 +7,7 @@ import EntryPages from '@/components/book/EntryPages.vue'
 const diary = useDiaryStore()
 const route = useRoute()
 const trip = computed(() => diary.trips.find(t => t.slug === route.params.reise))
-const entry = computed(() => diary.entries.find(e => e.id === route.params.eintrag))
+const entry = computed(() => diary.publishedEntries.find(e => e.id === route.params.eintrag))
 </script>
 
 <template>

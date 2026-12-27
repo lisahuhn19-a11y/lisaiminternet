@@ -10,7 +10,7 @@ const diary = useDiaryStore()
 const route = useRoute()
 const trip = computed(() => diary.trips.find(t => t.slug === route.params.reise))
 const tripEntries = computed(() =>
-  diary.entries
+  diary.publishedEntries
     .filter(e => e.tripId === trip.value?.id)
     .sort((a, b) => a.date.localeCompare(b.date))
 )
