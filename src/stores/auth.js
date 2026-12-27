@@ -21,7 +21,6 @@ export const useAuthStore = defineStore('auth', () => {
     return readyPromise
   }
 
-  // Solange das nicht programmiert ist, ist niemand Admin -> /admin leitet auf /login um
   const isAdmin = computed(() => user.value?.uid ===ADMIN_UID)
 
   async function login(email, password) {

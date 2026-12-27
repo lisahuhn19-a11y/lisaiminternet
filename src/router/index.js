@@ -41,7 +41,7 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async(to) => {
   const auth = useAuthStore()
   await auth.init()
   if (to.matched.some(r => r.meta.requiresAdmin) && !auth.isAdmin) {
