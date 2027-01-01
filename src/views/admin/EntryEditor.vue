@@ -4,7 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDiaryStore } from '@/stores/diary'
 import EntryPages from '@/components/book/EntryPages.vue'
 import { uploadImage, deleteImage } from '@/utils/upload'
+import { mergeHighlights, cleanHighlights } from '@/utils/highlights'
 import FocusPicker from '@/components/admin/FocusPicker.vue'
+import DateInput from '@/components/admin/DateInput.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,8 +27,7 @@ function emptyEntry() {
     title: '',
     color: '#b91c1c',
     text: '',
-    highlights: [],
-    recommendations: [],
+    highlights: [], // Liste aus { text, url? }
     headerImage: null,
     gallery: [],
     published: false, // neue Einträge sind zuerst Entwürfe
@@ -49,6 +50,9 @@ watch(
         form.value.headerImage ??= null
         form.value.gallery ??= []
         form.value.published ??= true
+        // frühere Empfehlungen in die Highlights übernehmen (gespeichert wird nur noch eine Liste)
+        form.value.highlights = mergeHighlights(form.value)
+        delete form.value.recommendations
       }
     }
   },
@@ -59,10 +63,8 @@ watch(
 const previewTrip = computed(() => diary.trips.find(t => t.id === form.value?.tripId))
 
 // --- Listen bearbeiten ---
-function addHighlight() { form.value.highlights.push('') }
+function addHighlight() { form.value.highlights.push({ text: '', url: '' }) }
 function removeHighlight(i) { form.value.highlights.splice(i, 1) }
-function addRecommendation() { form.value.recommendations.push({ text: '', url: '' }) }
-function removeRecommendation(i) { form.value.recommendations.splice(i, 1) }
 
 const saving = ref(false)
 const message = ref('')
@@ -113,7 +115,13 @@ async function onGallerySelected(event) {
 }
 
 function removeGalleryImage(i) {
-  removedPaths.push(form.value.gallery[i].path)
+  const { path } = form.value.gallery[i]
+  const elements = form.value.canvas?.elements || []
+  if (elements.some(e => e.path === path)) {
+    if (!confirm('Dieses Foto ist auf der gestalteten Seite. Wirklich auch dort entfernen?')) return
+    form.value.canvas.elements = elements.filter(e => e.path !== path)
+  }
+  removedPaths.push(path)
   form.value.gallery.splice(i, 1)
 }
 
@@ -141,22 +149,21 @@ function setFocus(image, { focusX, focusY }) {
 
 // --- Speichern / Löschen ---
 
-async function save() {
+// Zwei Knöpfe speichern das Formular: "Speichern" und "Seite gestalten" (öffnet danach den Canvas-Editor)
+async function save(event) {
+  const openPage = event.submitter?.value === 'seite'
   saving.value = true
   message.value = ''
   try {
     // leere Zeilen weglassen, leere Links entfernen
     const entry = {
       ...form.value,
-      highlights: form.value.highlights.map(h => h.trim()).filter(Boolean),
-      recommendations: form.value.recommendations
-        .filter(r => r.text.trim())
-        .map(r => (r.url?.trim() ? { text: r.text.trim(), url: r.url.trim() } : { text: r.text.trim() })),
+      highlights: cleanHighlights(form.value.highlights),
     }
-    await diary.saveEntry(entry)
+    const id = await diary.saveEntry(entry)
     // erst jetzt die entfernten Bilder wirklich löschen
     await Promise.all(removedPaths.map(deleteImage))
-    router.push('/admin')
+    router.push(openPage ? `/admin/eintrag/${id}/seite` : '/admin')
   } catch (e) {
     message.value = 'Speichern hat nicht geklappt: ' + e.message
   } finally {
@@ -184,7 +191,7 @@ async function remove() {
 
     <div v-else class="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <!-- ================= FORMULAR ================= -->
-      <form @submit.prevent="save" class="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+      <form id="entry-form" @submit.prevent="save" class="space-y-4 rounded-xl bg-white p-5 shadow-sm">
         <label class="block">
           <span class="text-sm text-stone-600">Reise</span>
           <select v-model="form.tripId" required class="input">
@@ -199,7 +206,7 @@ async function remove() {
           </label>
           <label class="block">
             <span class="text-sm text-stone-600">Datum</span>
-            <input v-model="form.date" type="date" required class="input">
+            <DateInput v-model="form.date" />
           </label>
         </div>
 
@@ -232,9 +239,9 @@ async function remove() {
           <textarea v-model="form.text" rows="8" placeholder="Heute habe ich …" class="input"></textarea>
         </label>
 
-        <!-- Bildergalerie -->
+        <!-- Fotos: Ablage für die Gestaltung der rechten Seite -->
         <fieldset>
-          <legend class="text-sm text-stone-600">Bildergalerie</legend>
+          <legend class="text-sm text-stone-600">Fotos (für die Gestaltung der rechten Seite)</legend>
           <div v-for="(img, i) in form.gallery" :key="img.path">
             <div class="mt-2 flex items-center gap-2">
               <img :src="img.url" alt="" class="h-12 w-20 shrink-0 rounded object-cover">
@@ -257,23 +264,13 @@ async function remove() {
 
         <!-- Highlights -->
         <fieldset>
-          <legend class="text-sm text-stone-600">Persönliche Highlights</legend>
+          <legend class="text-sm text-stone-600">Highlights (Link optional)</legend>
           <div v-for="(h, i) in form.highlights" :key="i" class="mt-2 flex gap-2">
-            <input v-model="form.highlights[i]" placeholder="z.B. Himbeerglace" class="input mt-0">
+            <input v-model="h.text" placeholder="z.B. Himbeerglace" class="input mt-0">
+            <input v-model="h.url" type="url" placeholder="https://…" class="input mt-0">
             <button type="button" @click="removeHighlight(i)" class="btn-remove" title="entfernen">✕</button>
           </div>
           <button type="button" @click="addHighlight" class="btn-add">+ Highlight</button>
-        </fieldset>
-
-        <!-- Empfehlungen -->
-        <fieldset>
-          <legend class="text-sm text-stone-600">Empfehlungen (Link optional)</legend>
-          <div v-for="(rec, i) in form.recommendations" :key="i" class="mt-2 flex gap-2">
-            <input v-model="rec.text" placeholder="Tipp, z.B. Lamazoo" class="input mt-0">
-            <input v-model="rec.url" type="url" placeholder="https://…" class="input mt-0">
-            <button type="button" @click="removeRecommendation(i)" class="btn-remove" title="entfernen">✕</button>
-          </div>
-          <button type="button" @click="addRecommendation" class="btn-add">+ Empfehlung</button>
         </fieldset>
 
         <p v-if="message" class="text-sm text-red-700">{{ message }}</p>
@@ -298,10 +295,16 @@ async function remove() {
 
       <!-- ================= VORSCHAU ================= -->
       <div class="lg:sticky lg:top-6">
-        <p class="mb-2 text-sm text-stone-500">
-          Vorschau
-          <span v-if="!form.published" class="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-600">Entwurf</span>
-        </p>
+        <div class="mb-2 flex items-center justify-between">
+          <p class="text-sm text-stone-500">
+            Vorschau
+            <span v-if="!form.published" class="ml-2 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-600">Entwurf</span>
+          </p>
+          <button form="entry-form" value="seite" :disabled="saving || uploading"
+            class="cursor-pointer rounded border border-[#765030] px-3 py-1 text-sm text-[#765030] hover:bg-[#765030] hover:text-white disabled:opacity-50">
+            Speichern &amp; rechte Seite gestalten →
+          </button>
+        </div>
         <div class="book relative">
           <div class="absolute inset-0 rounded-(--frame-radius) bg-[#765030] shadow-xl"></div>
           <div class="absolute inset-0 p-2 text-base">

@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Koulen&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat&family=Inter&family=Koulen&display=swap');
 @import "tailwindcss";
 
 @theme {
-    --font-koulen: "Koulen", sans-serif;
+    --font-koulen: "Koulen", "Bebas Neue", sans-serif; /* Koulen hat keine Umlaute, dafür springt Bebas Neue ein */
 }
 
 /* ------------- Hintergründe --------------*/

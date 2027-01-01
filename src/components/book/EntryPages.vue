@@ -3,8 +3,9 @@
 // Wird im Buch (EntrySpread) UND als Vorschau im Admin-Editor benutzt.
 import { computed } from 'vue'
 import { formatDate } from '@/utils/formatDate'
-import ImageCarousel from '@/components/book/ImageCarousel.vue'
 import { focusStyle } from '@/utils/focus'
+import PageCanvas from '@/components/canvas/PageCanvas.vue'
+import { mergeHighlights, cleanHighlights } from '@/utils/highlights'
 
 const props = defineProps({
   trip: { type: Object, required: true },
@@ -12,9 +13,8 @@ const props = defineProps({
   preview: { type: Boolean, default: false }, // im Editor: Links nicht klickbar
 })
 
-// leere Zeilen aus dem Editor nicht anzeigen
-const highlights = computed(() => (props.entry.highlights || []).filter(h => h.trim()))
-const recommendations = computed(() => (props.entry.recommendations || []).filter(r => r.text?.trim()))
+// alte und neue Daten als eine Liste, leere Zeilen aus dem Editor nicht anzeigen
+const highlights = computed(() => cleanHighlights(mergeHighlights(props.entry)))
 
 const accentStyle = computed(() => {
   const color = props.entry.color || '#b91c1c'
@@ -49,33 +49,25 @@ function shortUrl(url) {
 
       <h1 class="mt-4 font-koulen text-3xl text-(--accent)">{{ entry.title }}</h1>
       <p class="mt-3 whitespace-pre-line">{{ entry.text }}</p>
-    </section>
 
-    <!-- RECHTS -->
-    <section class="paper space-y-6 overflow-y-auto rounded-r-(--page-radius) p-10">
-      <!-- Box wächst mit, weil keine Höhe angegeben ist -->
-      <div v-if="highlights.length" class="border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
-        <p class="font-koulen">Persönliche Highlights:</p>
+      <!-- Highlights: die Box wächst mit, weil keine Höhe angegeben ist -->
+      <div v-if="highlights.length" class="mt-6 border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
+        <p class="font-koulen">Highlights:</p>
         <ul class="mt-1 list-disc pl-5">
-          <li v-for="(h, i) in highlights" :key="i">{{ h }}</li>
-        </ul>
-      </div>
-
-      <!-- Bildergalerie (Platzhalter nur in der Vorschau) -->
-      <ImageCarousel v-if="entry.gallery?.length" :images="entry.gallery" />
-      <div v-else-if="preview" class="grid aspect-video w-full place-items-center bg-stone-200 text-sm text-stone-400">Bildergalerie</div>
-
-      <div v-if="recommendations.length" class="border-(length:--line-2) border-(--accent) bg-(--accent-soft) p-4">
-        <p class="font-koulen">Empfehlungen:</p>
-        <ul class="mt-1 list-disc pl-5">
-          <li v-for="(rec, i) in recommendations" :key="i">
-            {{ rec.text }}<template v-if="rec.url">:
-              <a :href="rec.url" target="_blank" rel="noopener"
-                class="text-(--accent) underline hover:opacity-70">{{ shortUrl(rec.url) }}</a>
+          <li v-for="(h, i) in highlights" :key="i">
+            {{ h.text }}<template v-if="h.url"><template v-if="h.text">: </template>
+              <a :href="h.url" target="_blank" rel="noopener"
+                class="break-words text-(--accent) underline hover:opacity-70">{{ shortUrl(h.url) }}</a>
             </template>
           </li>
         </ul>
       </div>
+    </section>
+
+    <!-- RECHTS: frei gestaltete Seite (Hinweis nur in der Vorschau) -->
+    <section class="paper relative overflow-hidden rounded-r-(--page-radius)">
+      <PageCanvas v-if="entry.canvas?.elements?.length" :elements="entry.canvas.elements" :accent="entry.color || '#b91c1c'" />
+      <div v-else-if="preview" class="grid h-full place-items-center text-sm text-stone-400">Noch nicht gestaltet</div>
     </section>
   </div>
 </template>

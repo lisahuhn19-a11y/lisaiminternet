@@ -38,7 +38,7 @@ const tripsWithEntries = computed(() =>
           <span class="ml-2 text-sm text-stone-400">bearbeiten →</span>
         </RouterLink>
         <span class="text-sm text-stone-500">
-          {{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}
+          {{ formatDate(trip.startDate, '/') }} – {{ formatDate(trip.endDate, '/') }}
         </span>
       </div>
 
@@ -47,7 +47,7 @@ const tripsWithEntries = computed(() =>
           <RouterLink :to="`/admin/eintrag/${entry.id}`"
             class="flex items-center gap-3 rounded px-2 py-2 hover:bg-stone-50">
             <span class="size-3 shrink-0 rounded-full" :style="{ background: entry.color || '#b91c1c' }"></span>
-            <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date) }}</span>
+            <span class="w-24 shrink-0 text-sm text-stone-500">{{ formatDate(entry.date, '/') }}</span>
             <span class="truncate">{{ entry.title }}</span>
             <span v-if="entry.published === false" class="shrink-0 rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-600">Entwurf</span>
             <span class="ml-auto shrink-0 text-sm text-stone-400">bearbeiten →</span>

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { useDiaryStore } from '@/stores/diary'
 import { formatDate } from '@/utils/formatDate'
 import { paginate, splitPages, TRIP_FIRST } from '@/utils/paginate'
-import CoverCollage from '@/components/book/CoverCollage.vue'
+import TripCanvas from '@/components/book/TripCanvas.vue'
 const diary = useDiaryStore()
 
 const route = useRoute()
@@ -40,8 +40,8 @@ const rightEntries = computed(() => splitPages(spreadEntries.value)[1])
       <h1 :class="titleSize" class="font-koulen uppercase tracking-[0.3em] break-words">{{ trip.country }}</h1>
       <p class="mt-2">{{ formatDate(trip.startDate) }} – {{ formatDate(trip.endDate) }}</p>
 
-      <!-- Kollage -->
-      <CoverCollage :images="trip.cover || []" class="mt-6" />
+      <!-- Gestaltung -->
+      <TripCanvas :trip="trip" class="mt-6" />
     </section>
 
     <!-- RECHTS: Verzeichnis der Einträge -->

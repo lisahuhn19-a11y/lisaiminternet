@@ -15,9 +15,11 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "firebase": "^13.5.1",
+    "konva": "^10.14.0",
     "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5",
     "vue": "rc",
+    "vue-konva": "^4.0.1",
     "vue-router": "^5.6.1"
   },
   "devDependencies": {

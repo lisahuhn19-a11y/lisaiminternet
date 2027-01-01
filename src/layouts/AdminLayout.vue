@@ -1,8 +1,9 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 
 async function logout() {
@@ -17,6 +18,7 @@ async function logout() {
     <nav class="flex items-center gap-6 bg-[#765030] px-6 py-3 text-white">
       <span class="font-koulen text-xl">Admin</span>
       <RouterLink to="/admin" class="hover:underline" exact-active-class="underline">Übersicht</RouterLink>
+      <RouterLink to="/admin/bibliothek" class="hover:underline" exact-active-class="underline">Bibliothek</RouterLink>
       <RouterLink to="/reisetagebuch" class="hover:underline">Zum Tagebuch</RouterLink>
       <span class="ml-auto text-sm opacity-80">{{ auth.user?.email }}</span>
       <button @click="logout" class="rounded border border-white/60 px-3 py-1 text-sm hover:bg-white/10">
@@ -24,8 +26,8 @@ async function logout() {
       </button>
     </nav>
 
-    <!-- Hier erscheinen die Admin-Unterseiten -->
-    <div class="mx-auto max-w-7xl p-6">
+    <!-- Hier erscheinen die Admin-Unterseiten (der Canvas-Editor nutzt die ganze Breite) -->
+    <div class="mx-auto p-6" :class="{ 'max-w-7xl': !route.meta.wide }">
       <RouterView />
     </div>
   </div>
